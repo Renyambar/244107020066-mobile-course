@@ -1,0 +1,26 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../features/ai/presentation/pages/chat_screen.dart';
+import '../features/notes/presentation/pages/note_detail_page.dart';
+import '../features/notes/presentation/pages/notes_page.dart';
+
+/// Rute aplikasi: daftar catatan (`/`), detail (`/note/:id`), dan asisten AI
+/// (`/ai`).
+final routerProvider = Provider<GoRouter>((ref) {
+  final router = GoRouter(
+    initialLocation: '/',
+    routes: [
+      GoRoute(path: '/', builder: (context, state) => const NotesPage()),
+      GoRoute(
+        path: '/note/:id',
+        builder: (context, state) => NoteDetailPage(
+          id: int.tryParse(state.pathParameters['id'] ?? '') ?? -1,
+        ),
+      ),
+      GoRoute(path: '/ai', builder: (context, state) => const ChatScreen()),
+    ],
+  );
+  ref.onDispose(router.dispose);
+  return router;
+});

@@ -1,0 +1,111 @@
+// Pemotret dokumentasi Minggu 13 — Catatan Saya CI/CD & Otomatisasi (layout mobile 390x844).
+//
+// Aturan eksekusi:
+//   * satu perintah = satu skenario = satu proses browser;
+//   * browser selalu ditutup di blok `finally` agar tidak ada state tersisa;
+//   * viewport 390x844 (layout mobile) dengan deviceScaleFactor 2.
+import { chromium } from '../../09-week-9-ai-assisted-development/tool/node_modules/playwright-core/index.mjs';
+
+const BASE = 'http://127.0.0.1:8083';
+const [, , scenario, output] = process.argv;
+
+if (!scenario || !output) {
+  console.error('Pemakaian: node capture.mjs <skenario> <keluaran.png>');
+  process.exit(1);
+}
+
+function find(page, role, text) {
+  if (!text) return page.locator(`flt-semantics[role="${role}"]`);
+  const byLabel = page.locator(
+    `flt-semantics[role="${role}"][aria-label*="${text}"]`,
+  );
+  const byContent = page
+    .locator(`flt-semantics[role="${role}"]`)
+    .filter({ hasText: text });
+  return byLabel.or(byContent);
+}
+
+async function tap(page, role, text, timeout = 15000) {
+  const target = find(page, role, text).first();
+  await target.waitFor({ state: 'attached', timeout });
+  await target.click({ delay: 40 });
+  await page.waitForTimeout(500);
+}
+
+async function typeInto(page, hintOrLabel, value, timeout = 15000) {
+  const target = page
+    .locator(`input[aria-label*="${hintOrLabel}"], textarea[aria-label*="${hintOrLabel}"]`)
+    .or(page.locator(`flt-semantics[role="textbox"][aria-label*="${hintOrLabel}"]`))
+    .first();
+  await target.waitFor({ state: 'attached', timeout });
+  await target.click({ delay: 40 });
+  await page.keyboard.type(value, { delay: 20 });
+  await page.waitForTimeout(400);
+}
+
+async function expectText(page, text, timeout = 15000) {
+  await page
+    .locator(`flt-semantics[aria-label*="${text}"]`)
+    .or(page.locator('flt-semantics').filter({ hasText: text }))
+    .first()
+    .waitFor({ state: 'attached', timeout });
+}
+
+async function openApp(page) {
+  await page.goto(`${BASE}/?semantics=true`, { waitUntil: 'load' });
+  await expectText(page, 'Catatan Saya');
+  await page.waitForTimeout(900);
+}
+
+const scenarios = {
+  async '01-home-notes'(page) {
+    await openApp(page);
+    await expectText(page, 'Offline-first · Minggu 13');
+  },
+
+  async '02-tambah-catatan-ci'(page) {
+    await openApp(page);
+    await tap(page, 'button', 'Tulis');
+    await expectText(page, 'Catatan baru');
+    await typeInto(page, 'Judul', 'Pipeline CI/CD v1.1.0+2');
+    await typeInto(page, 'Isi catatan', 'Format, analyze, 161 test, APK & AAB terverifikasi.');
+    await tap(page, 'button', 'Simpan');
+    await expectText(page, 'Pipeline CI/CD v1.1.0+2');
+    await page.waitForTimeout(500);
+  },
+
+  async '03-pencarian-catatan'(page) {
+    await openApp(page);
+    await tap(page, 'button', 'Tulis');
+    await expectText(page, 'Catatan baru');
+    await typeInto(page, 'Judul', 'Pipeline CI/CD v1.1.0+2');
+    await typeInto(page, 'Isi catatan', 'Verifikasi pencarian catatan di build v1.1.0+2.');
+    await tap(page, 'button', 'Simpan');
+    await expectText(page, 'Pipeline CI/CD v1.1.0+2');
+    await typeInto(page, 'Cari judul catatan', 'Pipeline CI/CD');
+    await expectText(page, 'cocok dengan');
+    await page.waitForTimeout(500);
+  },
+};
+
+const fn = scenarios[scenario];
+if (!fn) {
+  console.error(
+    `Skenario "${scenario}" tidak dikenal. Tersedia: ${Object.keys(scenarios).join(', ')}`,
+  );
+  process.exit(1);
+}
+
+const browser = await chromium.launch({ channel: 'chrome', headless: true });
+try {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+  });
+  const page = await context.newPage();
+  await fn(page);
+  await page.screenshot({ path: output });
+  console.log(`Tersimpan: ${output}`);
+} finally {
+  await browser.close();
+}

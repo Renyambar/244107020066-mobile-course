@@ -1,0 +1,23 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../data/repositories/note_repository_impl.dart';
+import '../../domain/entities/note.dart';
+
+/// OUTPUT AWAL AI (sebelum verifikasi): controller membaca data layer
+/// langsung dan memanggil method yang tidak ada di NoteRepository.
+final draftSearchQueryProvider = StateProvider<String>((ref) => '');
+
+class NotesSearchController extends AsyncNotifier<List<Note>> {
+  @override
+  Future<List<Note>> build() async {
+    final query = ref.watch(draftSearchQueryProvider);
+    final repository = ref.read(noteRepositoryProvider) as NoteRepositoryImpl;
+    final notes = await repository.searchFuzzy(query);
+    return notes;
+  }
+}
+
+final notesSearchControllerProvider =
+    AsyncNotifierProvider<NotesSearchController, List<Note>>(
+      NotesSearchController.new,
+    );

@@ -1,0 +1,11 @@
+﻿== Semua kemunculan 'searchFuzzy' di lib/ ==
+lib\features\notes\presentation\controllers\notes_search_controller.dart:15: final notes = await repository.searchFuzzy(query);
+
+== Kemunculan 'searchFuzzy' di domain/repositories + data/repositories ==
+(0 temuan) - method searchFuzzy tidak pernah didefinisikan di kontrak maupun implementasi repository.
+
+== Method publik NoteRepositoryImpl ==
+Future<List<Note>> fetchNotes() => _local.fetchNotes();
+Future<Note?> getNote(int id) => _local.getNote(id);
+Future<Note> addNote({required String title, required String body}) {
+Future<void> deleteNote(int id) => _local.deleteNote(id);

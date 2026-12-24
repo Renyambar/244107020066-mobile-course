@@ -1,0 +1,32 @@
+﻿== 1. Import di domain/ (harus hanya relatif internal domain) ==
+lib\features\notes\domain\repositories\note_repository.dart:1: import '../entities/note.dart';
+lib\features\notes\domain\usecases\add_note.dart:1: import '../entities/note.dart';
+lib\features\notes\domain\usecases\add_note.dart:2: import '../repositories/note_repository.dart';
+lib\features\notes\domain\usecases\delete_note.dart:1: import '../repositories/note_repository.dart';
+lib\features\notes\domain\usecases\get_note.dart:1: import '../entities/note.dart';
+lib\features\notes\domain\usecases\get_note.dart:2: import '../repositories/note_repository.dart';
+lib\features\notes\domain\usecases\get_notes.dart:1: import '../entities/note.dart';
+lib\features\notes\domain\usecases\get_notes.dart:2: import '../repositories/note_repository.dart';
+lib\features\notes\domain\usecases\search_notes.dart:1: import '../entities/note.dart';
+
+== 2. domain/ mengimpor package eksternal / Flutter / data/ / SQLite / Dio ==
+0 temuan
+
+== 3. presentation/ mengimpor data/ atau mengakses SQLite langsung ==
+0 temuan
+
+== 4. Import data/ hanya ada di composition root lib/app/dependencies.dart ==
+lib\app\dependencies.dart:3: import '../features/notes/data/datasources/note_local_data_source.dart';
+lib\app\dependencies.dart:4: import '../features/notes/data/repositories/note_repository_impl.dart';
+
+== 5. Sisa pemanggilan method fiktif searchFuzzy di lib/ ==
+0 temuan
+
+== 6. Daftar file presentasi (UI + provider + widget) ==
+lib\features\notes\presentation\pages\notes_page.dart
+lib\features\notes\presentation\pages\note_detail_page.dart
+lib\features\notes\presentation\providers\notes_providers.dart
+lib\features\notes\presentation\widgets\note_form_dialog.dart
+lib\features\notes\presentation\widgets\note_search_bar.dart
+lib\features\notes\presentation\widgets\note_tile.dart
+lib\features\notes\presentation\widgets\search_empty_state.dart

@@ -1,0 +1,13 @@
+import '../entities/note.dart';
+
+/// OUTPUT AWAL AI (sebelum verifikasi) — filter case-sensitive tanpa trim.
+class SearchNotes {
+  const SearchNotes();
+
+  List<Note> call(List<Note> notes, String query) {
+    if (query.isEmpty) return notes;
+    return notes.where((note) => note.title.contains(query)).toList();
+  }
+
+  bool hasActiveQuery(String query) => query.isNotEmpty;
+}

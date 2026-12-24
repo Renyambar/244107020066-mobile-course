@@ -1,0 +1,14 @@
+{
+  "name": "week9-ai-notes-tools",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Tooling dokumentasi Minggu 9: server statis + capture.mjs (satu skenario = satu proses browser, layout mobile 390x844).",
+  "type": "module",
+  "scripts": {
+    "serve": "node serve.mjs ../build/web 8081",
+    "capture": "node capture.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.64.1"
+  }
+}
